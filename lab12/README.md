@@ -2,12 +2,45 @@
 ## Лабораторная работа 12
 
 **Первые шесть заданий требуется выполнить на языке С++.**
+
 ### Задание 1 **(2)**
 
 *Запишите класс* **box** *с тремя скрытыми полями типа с плавающей
-точкой:* **length**, **widht**, **height**. *Добавьте в класс инициализирующий
+точкой:* **length**, **width**, **height**. *Добавьте в класс инициализирующий
 конструктор. Найдите размер одного объекта этого класса с
 использованием* **sizeof**.
+
+---
+
+```c++
+#include <iostream>
+
+class box
+{
+private:
+    double length;
+    double width;
+    double height;
+public:
+    box(double _length, double _width, double _height):
+        length(_length), width(_width), height(_height)
+        {
+
+        }
+};
+
+int main()
+{
+    box a(10, 6, 3);
+    std::cout << sizeof(a);
+}
+```
+
+![2026-11-27_CLion_14-07-32@2x.png](2026-11-27_CLion_14-07-32%402x.png)
+
+sizeof определяет размер типа данных в байтах. У нас их три, double имеет 8 байт, соответственно у нас получается 24.  
+*% на скриншоте не связана с программой.*
+
 
 ### Задание 2 **(2)**
 
@@ -15,6 +48,51 @@
 площади поверхности всех граней. Напишите программу, тестирующую
 работу методов. Проверьте, изменился ли размер одного объекта этого
 класса. Объясните результат*
+
+---
+
+```c++
+#include <iostream>
+
+class box
+{
+private:
+    double length;
+    double width;
+    double height;
+public:
+    box(double _length, double _width, double _height):
+        length(_length), width(_width), height(_height)
+        {
+
+        }
+    double volume();
+    double surface();
+};
+
+double box::volume()
+{
+    return length * width * height;
+}
+
+double box::surface()
+{
+    return 2 * ((length * width) + (length * height) + (width * height));
+}
+
+int main()
+{
+    box a(10, 6, 3);
+    std::cout << sizeof(a) << std::endl;
+    std::cout << "Volume = " << a.volume() << std::endl;
+    std::cout << "Surface = " << a.surface();
+}
+```
+
+![2026-11-27_CLion_14-21-06@2x.png](2026-11-27_CLion_14-21-06%402x.png)
+
+Размер не изменился, так как класс не сохраняет функции.
+
 
 ### Задание 3 **(2)**
 
@@ -25,6 +103,47 @@
 
 *В отчет запишите отличия программы на С++ от аналогичной программы на Java.*
 
+---
+
+```c++
+#include <iostream>
+#include "box.hpp"
+
+int main()
+{
+    {
+        box *x = new box(10, 6, 3);
+        box *y = new box(8, 8, 8);
+        if (y->volume() > x->volume())
+        {
+            std::cout << "Volume y greater than volume x" << std::endl;
+        } else
+        {
+            std::cout << "Volume x greater than volume y" << std::endl;
+        }
+        delete x;
+        delete y;
+    }
+    {
+        box *x = new box(16, 6, 8);
+        box *y = new box(3, 1, 42);
+        if (y->surface() > x->surface())
+        {
+            std::cout << "Surface y greater than surface x" << std::endl;
+        } else
+        {
+            std::cout << "Surface x greater than surface y" << std::endl;
+        }
+        delete x;
+        delete y;
+    }
+}
+```
+
+![2026-12-04_CLion_02-44-37@2x.png](2026-12-04_CLion_02-44-37%402x.png)
+
+ПОЯСНЕНИЕ
+
 
 ### Задание 4 **(2)**
 
@@ -32,6 +151,66 @@
 адресов всех четырех полей. Создайте три объекта этого класса в
 куче, в статической памяти и на стеке. Выведите адреса полей.
 Объясните результат.*
+
+---
+
+```c++
+#include <iostream>
+
+class box
+{
+private:
+    double length;
+    double width;
+    double height;
+    static int count;
+public:
+    box(double _length, double _width, double _height):
+        length(_length), width(_width), height(_height)
+        {
+            count++;
+        }
+    double volume();
+    double surface();
+    void addr();
+};
+
+double box::volume()
+{
+    return length * width * height;
+}
+
+double box::surface()
+{
+    return 2 * ((length * width) + (length * height) + (width * height));
+}
+
+int box::count = 0;
+
+void box::addr()
+{
+    std::cout << &length << ' ' << &width << " " << &height << " " << &count << std::endl;
+}
+```
+```c++
+#include "box.hpp"
+
+box c(12,10,1);
+
+int main()
+{
+    box a(10,8,3);
+    box *b = new box(8,8,8);
+    a.addr();
+    b->addr();
+    c.addr();
+}
+```
+
+![2026-11-27_CLion_14-51-15@2x.png](2026-11-27_CLion_14-51-15%402x.png)
+
+ОБЪЯСНЕНИЕ
+
 
 ### Задание 5 **(2)**
 
@@ -57,6 +236,7 @@ private :
 * *работала инициализация* ```rational r(-2, 3);```
 * *работала инициализация* ```rational t = r;```
 
+
 ### Задание 7 **(2)**
 
 *Напишите программу на Python в которой будет определяться
@@ -72,6 +252,25 @@ private :
 *В отчете опишите особенности объектной модели Python, которые видны из этого примера.*
 
 
+---
+
+```python
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def __str__(self):
+        return '('+str(self.x)+', '+str(self.y)+')'
+
+a = Point(10,5)
+print(a)
+```
+
+![2026-12-04_Python_02-47-15@2x.png](2026-12-04_Python_02-47-15%402x.png)
+
+ПОЯСНЕНИЕ
+
+
 ### Задание 8 **(2)**
 
 *Напишите программу на Python в которой будет определяться класс*
@@ -82,6 +281,36 @@ private :
 
 *Напишите программу для проверки работы методов.*
 
+---
+
+```python
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def __str__(self):
+        return '('+str(self.x)+', '+str(self.y)+')'
+    
+class Rectangle:
+    def __init__(self, a, b):
+        self.topleft = a;
+        self.bottomright = b;
+    def __str__(self):
+        return '|'+str(self.topleft)+'-'+str(self.bottomright)+'|'
+
+a = Point(10,5)
+print(a)
+r = Rectangle(Point(0,10),Point(10,0))
+print(r)
+Rectangle.square = lambda self : abs((self.topleft.x-self.bottomright.x)* \
+                                     (self.topleft.x-self.bottomright.x))
+
+print(r.square())
+```
+
+![2026-12-04_Python_02-48-13@2x.png](2026-12-04_Python_02-48-13%402x.png)
+
+
 ### Задание 9 **(2)**
 
 *Добавьте в класс функцию для вычисления площади
@@ -91,6 +320,7 @@ private :
 *Проверьте работоспособность функции.*
 
 *В отчете опишите особенности объектной модели Python, которые видны из этого примера.*
+
 
 ### Задание 10 **(2)**
 
@@ -106,12 +336,3 @@ private :
 на* **Segment**.
 
 *Проверьте работу методов до и после изменения типа.*
-
-
-## Дополнительные задания
-
-### Задание 1 **(20)**
-
-*Напишите на языке С++ класс* **matrix** для работы с матрицами квадратного вида. Напишите методы для нахождения 
-определителя матрицы, для сложения и умножения матриц, для умножения матрицы на число.
-
