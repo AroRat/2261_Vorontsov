@@ -142,7 +142,8 @@ int main()
 
 ![2026-12-04_CLion_02-44-37@2x.png](2026-12-04_CLion_02-44-37%402x.png)
 
-ПОЯСНЕНИЕ
+1. В Java метод внутри класса для кучи можно вызвать через точку (x.square()), в то время как в C++ метод для кучи вызывается через стрелку (x→square()).
+2. В C++ вручную прописывается удаление кучи, в Java это делается автоматически.
 
 
 ### Задание 4 **(2)**
@@ -217,6 +218,31 @@ int main()
 *Напишите программу, которая продемонстрирует разницу между
 присваиванием* ```x=y``` *и* ```*x=*y```.
 
+---
+
+```c++
+#include <iostream>
+#include "box.hpp"
+
+int main()
+{
+    box a(2, 3, 4);
+    box x(1, 1, 1);
+
+    box y(10, 20, 30);
+    std::cout << "Before x = y: " << x.volume() << std::endl;
+    x = y;
+    std::cout << "After x = y: " << x.volume() << std::endl;
+
+    box* ptr = &a;
+    std::cout << "Before x = *ptr: " << x.volume() << std::endl;
+    x = *ptr;
+    std::cout << "After x = *ptr: " << x.volume() << std::endl;
+}
+```
+
+![2026-12-04_CLion_12-43-41@2x.png](2026-12-04_CLion_12-43-41%402x.png)
+
 
 ### Задание 6 **(3)**
 
@@ -235,6 +261,24 @@ private :
 * *работала инициализация* ```rational r = 3;```
 * *работала инициализация* ```rational r(-2, 3);```
 * *работала инициализация* ```rational t = r;```
+---
+
+```c++
+class rational {
+private:
+    long long nom;
+    unsigned long long denom;
+public:
+    rational():
+        nom(0), denom(1) {}
+    rational(long long n):
+        nom(n), denom(1) {}
+    rational(long long n, unsigned long long d):
+        nom(n), denom(d) {}
+    rational(const rational& r):
+        nom(r.nom), denom(r.denom) {}
+};
+```
 
 
 ### Задание 7 **(2)**
@@ -264,9 +308,11 @@ class Point:
 
 a = Point(10,5)
 print(a)
+print(a.__dict__)
+print(a.__class__)
 ```
 
-![2026-12-04_Python_02-47-15@2x.png](2026-12-04_Python_02-47-15%402x.png)
+![2026-12-04_Python_12-09-07@2x.png](2026-12-04_Python_12-09-07%402x.png)
 
 ПОЯСНЕНИЕ
 
@@ -302,13 +348,9 @@ a = Point(10,5)
 print(a)
 r = Rectangle(Point(0,10),Point(10,0))
 print(r)
-Rectangle.square = lambda self : abs((self.topleft.x-self.bottomright.x)* \
-                                     (self.topleft.x-self.bottomright.x))
-
-print(r.square())
 ```
 
-![2026-12-04_Python_02-48-13@2x.png](2026-12-04_Python_02-48-13%402x.png)
+![2026-12-04_Python_12-21-25@2x.png](2026-12-04_Python_12-21-25%402x.png)
 
 
 ### Задание 9 **(2)**
@@ -320,6 +362,20 @@ print(r.square())
 *Проверьте работоспособность функции.*
 
 *В отчете опишите особенности объектной модели Python, которые видны из этого примера.*
+
+---
+
+```python
+...
+Rectangle.square = lambda self : abs((self.topleft.x-self.bottomright.x)* \
+                                     (self.topleft.y-self.bottomright.y))
+
+print(r.square())
+```
+
+![2026-12-04_Python_12-20-34@2x.png](2026-12-04_Python_12-20-34%402x.png)
+
+ПОЯСНЕНИЕ
 
 
 ### Задание 10 **(2)**
@@ -336,3 +392,43 @@ print(r.square())
 на* **Segment**.
 
 *Проверьте работу методов до и после изменения типа.*
+
+---
+
+```python
+import math
+
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def __str__(self):
+        return '('+str(self.x)+', '+str(self.y)+')'
+    
+class Rectangle:
+    def __init__(self, a, b):
+        self.topleft = a;
+        self.bottomright = b;
+    def __str__(self):
+        return '|'+str(self.topleft)+'-'+str(self.bottomright)+'|'
+
+class Segment:
+    def __init__(self, a, b):
+        self.topleft = a;
+        self.bottomright = b;
+    def __str__(self):
+        return '['+str(self.topleft)+', '+str(self.bottomright)+']'
+    def length(self):
+        return math.sqrt((self.topleft.x - self.bottomright.x)**2 + \
+                         (self.topleft.y - self.bottomright.y)**2)
+
+a = Point(10,5)
+r = Rectangle(Point(0,10),Point(10,0))
+print(r)
+print(r.__class__)
+r.__class__ = Segment
+print(r)
+print(r.__class__)
+```
+
+![2026-12-04_Python_12-35-36@2x.png](2026-12-04_Python_12-35-36%402x.png)
