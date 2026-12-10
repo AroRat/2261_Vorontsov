@@ -27,6 +27,7 @@
 ---
 
 ```c++
+#pragma once
 #include <iostream>
 
 class box
